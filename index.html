@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutomateFlow Labs</title>
+<meta name="description" content="Google Sheets automations for WooCommerce stores. Log every paid order to a stock ledger you can explain, with Make.com and Google Sheets.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, honest workshop for small store owners. IDEA: a stock ledger, every number has a row behind it.
+   PICTURE: an order card flowing through three modules into a sheet whose rows fill in. COLOUR: deep navy hero, white pages, indigo support, the logo's red/blue/green as accents only. TYPE: Poppins, four sizes. LAYOUT: full-width bands, content to 1180px. */
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0B1120);--soft:light-dark(#F4F6FB,#111A2E);--ink:light-dark(#0F172A,#E7ECF5);--mute:light-dark(#475569,#9AA6BA);--line:light-dark(#E2E8F0,#22304A);--ind:light-dark(#4F46E5,#A5B4FC);--labs:light-dark(#475569,#A5B4FC);--navy:#0F172A;--red:#F0506E;--blue:#3B82F6;--green:#22C55E}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ind)}h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}h2{font-size:clamp(28px,4vw,40px);font-weight:700}h3{font-size:20px;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto}.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--green);color:#052E16}.btn.sec{border:1.5px solid currentColor;color:inherit}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.lead{color:var(--mute);font-size:17px;max-width:62ch}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{height:30px;width:auto;color:var(--ink);display:block}
+.nav nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:10px;font-size:15px}
+.nav nav a:hover{background:var(--soft)}
+.nav .btn{min-height:44px;font-size:15px}
+@media(max-width:760px){.nav nav{order:3;width:100%;margin-left:0;justify-content:space-between}.nav .btn{margin-left:auto}}
+</style>
+<header class="nav"><div class="wrap">
+<a href="#top" aria-label="AutomateFlow Labs home"><svg class="logo" viewBox="0 0 993 125" role="img" aria-label="AutomateFlow Labs"><path d="M49.900000000000006 87.6H23.700000000000003L19.5 100.0H1.6L27.0 29.799999999999997H46.800000000000004L72.2 100.0H54.1ZM45.5 74.4 36.800000000000004 48.699999999999996 28.200000000000003 74.4Z M133.0 44.199999999999996V100.0H115.9V92.4Q113.30000000000001 96.1 108.85000000000001 98.35Q104.4 100.6 99.0 100.6Q92.60000000000001 100.6 87.70000000000002 97.75Q82.80000000000001 94.9 80.10000000000001 89.5Q77.4 84.1 77.4 76.8V44.199999999999996H94.4V74.5Q94.4 80.1 97.30000000000001 83.19999999999999Q100.2 86.3 105.1 86.3Q110.10000000000001 86.3 113.0 83.19999999999999Q115.9 80.1 115.9 74.5V44.199999999999996Z M174.40000000000003 85.5V100.0H165.70000000000002Q156.40000000000003 100.0 151.20000000000005 95.45Q146.00000000000003 90.9 146.00000000000003 80.6V58.4H139.20000000000002V44.199999999999996H146.00000000000003V30.599999999999994H163.10000000000002V44.199999999999996H174.3V58.4H163.10000000000002V80.8Q163.10000000000002 83.3 164.3 84.4Q165.50000000000003 85.5 168.3 85.5Z M349.8 67.4V100.0H332.8V69.7Q332.8 64.3 329.95000000000005 61.349999999999994Q327.1 58.4 322.1 58.4Q317.1 58.4 314.25 61.349999999999994Q311.40000000000003 64.3 311.40000000000003 69.7V100.0H294.40000000000003V69.7Q294.40000000000003 64.3 291.55000000000007 61.349999999999994Q288.70000000000005 58.4 283.70000000000005 58.4Q278.70000000000005 58.4 275.85 61.349999999999994Q273.0 64.3 273.0 69.7V100.0H255.9V44.199999999999996H273.0V51.199999999999996Q275.6 47.699999999999996 279.8 45.64999999999999Q284.0 43.599999999999994 289.3 43.599999999999994Q295.6 43.599999999999994 300.55 46.3Q305.5 49.0 308.3 54.0Q311.20000000000005 49.4 316.20000000000005 46.5Q321.20000000000005 43.599999999999994 327.1 43.599999999999994Q337.5 43.599999999999994 343.65 49.89999999999999Q349.8 56.199999999999996 349.8 67.4Z M381.0 43.4Q386.90000000000003 43.4 391.35 45.8Q395.8 48.199999999999996 398.20000000000005 52.099999999999994V44.199999999999996H415.3V100.0H398.20000000000005V92.1Q395.70000000000005 96.0 391.25 98.4Q386.8 100.8 380.90000000000003 100.8Q374.1 100.8 368.5 97.25Q362.90000000000003 93.7 359.65000000000003 87.15Q356.40000000000003 80.6 356.40000000000003 72.0Q356.40000000000003 63.4 359.65000000000003 56.9Q362.90000000000003 50.4 368.5 46.9Q374.1 43.4 381.0 43.4ZM386.0 58.3Q380.90000000000003 58.3 377.35 61.949999999999996Q373.8 65.6 373.8 72.0Q373.8 78.4 377.35 82.15Q380.90000000000003 85.9 386.0 85.9Q391.1 85.9 394.65000000000003 82.2Q398.20000000000005 78.5 398.20000000000005 72.1Q398.20000000000005 65.69999999999999 394.65000000000003 61.99999999999999Q391.1 58.3 386.0 58.3Z M456.8 85.5V100.0H448.1Q438.8 100.0 433.6 95.45Q428.4 90.9 428.4 80.6V58.4H421.6V44.199999999999996H428.4V30.599999999999994H445.5V44.199999999999996H456.7V58.4H445.5V80.8Q445.5 83.3 446.7 84.4Q447.9 85.5 450.7 85.5Z M516.6 76.2H477.90000000000003Q478.3 81.4 481.25 84.15Q484.20000000000005 86.9 488.5 86.9Q494.90000000000003 86.9 497.40000000000003 81.5H515.6Q514.2 87.0 510.55000000000007 91.4Q506.90000000000003 95.8 501.40000000000003 98.3Q495.90000000000003 100.8 489.1 100.8Q480.90000000000003 100.8 474.5 97.3Q468.1 93.8 464.5 87.3Q460.90000000000003 80.8 460.90000000000003 72.1Q460.90000000000003 63.4 464.45000000000005 56.9Q468.0 50.4 474.4 46.9Q480.8 43.4 489.1 43.4Q497.20000000000005 43.4 503.5 46.8Q509.8 50.199999999999996 513.35 56.5Q516.9 62.8 516.9 71.2Q516.9 73.6 516.6 76.2ZM499.40000000000003 66.69999999999999Q499.40000000000003 62.3 496.40000000000003 59.699999999999996Q493.40000000000003 57.099999999999994 488.90000000000003 57.099999999999994Q484.6 57.099999999999994 481.65000000000003 59.599999999999994Q478.70000000000005 62.1 478.0 66.69999999999999Z M569.6 29.799999999999997V43.5H541.0V58.3H562.4000000000001V71.6H541.0V100.0H523.9000000000001V29.799999999999997Z M593.7 26.0V100.0H576.6000000000001V26.0Z M600.7 72.1Q600.7 63.5 604.5 56.95Q608.3000000000001 50.4 614.9000000000001 46.9Q621.5000000000001 43.4 629.7 43.4Q637.9000000000001 43.4 644.5000000000001 46.9Q651.1000000000001 50.4 654.9000000000001 56.95Q658.7 63.5 658.7 72.1Q658.7 80.7 654.8500000000001 87.25Q651.0000000000001 93.8 644.3500000000001 97.3Q637.7 100.8 629.5000000000001 100.8Q621.3000000000001 100.8 614.75 97.3Q608.2 93.8 604.45 87.3Q600.7 80.8 600.7 72.1ZM641.3000000000001 72.1Q641.3000000000001 65.4 637.95 61.8Q634.6000000000001 58.199999999999996 629.7 58.199999999999996Q624.7 58.199999999999996 621.4000000000001 61.75Q618.1000000000001 65.3 618.1000000000001 72.1Q618.1000000000001 78.8 621.3500000000001 82.4Q624.6000000000001 86.0 629.5000000000001 86.0Q634.4000000000001 86.0 637.8500000000001 82.4Q641.3000000000001 78.8 641.3000000000001 72.1Z M745.9000000000001 44.199999999999996 730.8000000000002 100.0H711.9000000000001L703.1000000000001 63.8L694.0000000000001 100.0H675.2000000000002L660.0000000000001 44.199999999999996H677.1000000000001L685.0000000000001 84.1L694.4000000000001 44.199999999999996H712.5000000000001L722.0000000000001 83.9L729.8000000000002 44.199999999999996Z" fill="currentColor"/><g transform="translate(177.70 37.00) scale(1.4583)"><mask id="gapm" maskUnits="userSpaceOnUse" x="-10" y="-10" width="70" height="70"><rect x="-10" y="-10" width="70" height="70" fill="#fff"/><circle cx="43" cy="24" r="8.8" fill="#000"/></mask><path d="M41.85 17.5 A19 19 0 1 0 41.85 30.5" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" mask="url(#gapm)"/><path d="M14.5 24 L38 24" fill="none" stroke="#94A3B8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.01 5.2"/><circle cx="14.5" cy="24" r="4.1" fill="#F0506E"/><circle cx="26" cy="24" r="4.1" fill="#3B82F6"/><circle cx="43" cy="24" r="5.6" fill="#22C55E"/></g><path d="M787.0000000000001 92.6H811.4000000000002V100.0H777.9000000000002V30.299999999999997H787.0000000000001Z M841.7000000000002 44.3Q848.9000000000002 44.3 854.2000000000003 47.4Q859.5000000000002 50.5 862.1000000000003 55.199999999999996V45.199999999999996H871.3000000000002V100.0H862.1000000000003V89.8Q859.4000000000002 94.6 854.0500000000002 97.75Q848.7000000000002 100.9 841.6000000000003 100.9Q834.3000000000002 100.9 828.4000000000002 97.30000000000001Q822.5000000000002 93.7 819.1000000000001 87.2Q815.7000000000002 80.7 815.7000000000002 72.4Q815.7000000000002 64.0 819.1000000000001 57.65Q822.5000000000002 51.3 828.4500000000003 47.8Q834.4000000000002 44.3 841.7000000000002 44.3ZM843.5000000000002 52.199999999999996Q838.4000000000002 52.199999999999996 834.2000000000003 54.599999999999994Q830.0000000000002 57.0 827.5000000000002 61.599999999999994Q825.0000000000002 66.19999999999999 825.0000000000002 72.4Q825.0000000000002 78.7 827.5000000000002 83.35Q830.0000000000002 88.0 834.2000000000003 90.45Q838.4000000000002 92.9 843.5000000000002 92.9Q848.6000000000003 92.9 852.8500000000003 90.45Q857.1000000000003 88.0 859.6000000000003 83.35Q862.1000000000003 78.7 862.1000000000003 72.5Q862.1000000000003 66.3 859.6000000000003 61.699999999999996Q857.1000000000003 57.099999999999994 852.8500000000003 54.64999999999999Q848.6000000000003 52.199999999999996 843.5000000000002 52.199999999999996Z M914.3000000000002 44.3Q921.7000000000003 44.3 927.6000000000003 47.8Q933.5000000000002 51.3 936.9000000000002 57.65Q940.3000000000002 64.0 940.3000000000002 72.4Q940.3000000000002 80.7 936.9000000000002 87.2Q933.5000000000002 93.7 927.5500000000002 97.30000000000001Q921.6000000000003 100.9 914.3000000000002 100.9Q907.2000000000003 100.9 901.8500000000003 97.80000000000001Q896.5000000000002 94.7 893.8000000000002 89.9V100.0H884.7000000000003V26.0H893.8000000000002V55.4Q896.6000000000003 50.5 902.0000000000002 47.4Q907.4000000000002 44.3 914.3000000000002 44.3ZM912.4000000000002 52.199999999999996Q907.4000000000002 52.199999999999996 903.1500000000002 54.64999999999999Q898.9000000000002 57.099999999999994 896.3500000000001 61.75Q893.8000000000002 66.4 893.8000000000002 72.5Q893.8000000000002 78.7 896.3500000000001 83.35Q898.9000000000002 88.0 903.1500000000002 90.45Q907.4000000000002 92.9 912.4000000000002 92.9Q917.5000000000002 92.9 921.7500000000002 90.45Q926.0000000000002 88.0 928.5000000000002 83.35Q931.0000000000002 78.7 931.0000000000002 72.4Q931.0000000000002 66.19999999999999 928.5000000000002 61.599999999999994Q926.0000000000002 57.0 921.7500000000002 54.599999999999994Q917.5000000000002 52.199999999999996 912.4000000000002 52.199999999999996Z M947.3000000000003 83.9H956.7000000000003Q957.1000000000003 88.0 960.5500000000002 90.6Q964.0000000000002 93.2 969.6000000000003 93.2Q974.8000000000003 93.2 977.8000000000003 90.9Q980.8000000000003 88.6 980.8000000000003 85.1Q980.8000000000003 81.5 977.6000000000003 79.75Q974.4000000000002 78.0 967.7000000000003 76.3Q961.6000000000003 74.7 957.7500000000002 73.05000000000001Q953.9000000000002 71.4 951.1500000000002 68.15Q948.4000000000002 64.9 948.4000000000002 59.599999999999994Q948.4000000000002 55.4 950.9000000000002 51.9Q953.4000000000002 48.4 958.0000000000002 46.349999999999994Q962.6000000000003 44.3 968.5000000000002 44.3Q977.6000000000003 44.3 983.2000000000003 48.9Q988.8000000000003 53.5 989.2000000000003 61.5H980.1000000000003Q979.8000000000003 57.199999999999996 976.6500000000003 54.599999999999994Q973.5000000000002 52.0 968.2000000000003 52.0Q963.3000000000003 52.0 960.4000000000003 54.099999999999994Q957.5000000000002 56.199999999999996 957.5000000000002 59.599999999999994Q957.5000000000002 62.3 959.2500000000002 64.05Q961.0000000000002 65.8 963.6500000000003 66.85Q966.3000000000003 67.9 971.0000000000002 69.2Q976.9000000000002 70.8 980.6000000000003 72.35Q984.3000000000003 73.9 986.9500000000003 77.0Q989.6000000000003 80.1 989.7000000000003 85.1Q989.7000000000003 89.6 987.2000000000003 93.19999999999999Q984.7000000000003 96.8 980.1500000000003 98.85Q975.6000000000003 100.9 969.7000000000003 100.9Q963.4000000000002 100.9 958.4000000000002 98.75Q953.4000000000002 96.6 950.5000000000002 92.75Q947.6000000000003 88.9 947.3000000000003 83.9Z" fill="var(--labs)"/></svg></a>
+<nav aria-label="Main"><a href="#how">How it works</a><a href="#products">Products</a><a href="#guides">Guides</a><a href="#about">About</a></nav>
+<a class="btn pri" href="#products">Get the kit</a>
+</div></header>
+
+<style>
+.hero{background:var(--navy);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(36px,5.2vw,52px);font-weight:700;letter-spacing:-.02em}
+.hero p{color:#CBD5E1;font-size:18px;max-width:52ch;margin:20px 0 28px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}.hero .btn.sec{color:#fff}
+.hero small{display:block;margin-top:18px;color:#94A3B8;font-size:14px}
+.scene{width:100%;height:auto;display:block}
+.row{opacity:0;animation:fill 6s ease-in-out infinite}
+.row.r2{animation-delay:1.2s}.row.r3{animation-delay:2.4s}
+@keyframes fill{0%,8%{opacity:0;transform:translateX(-8px)}16%,88%{opacity:1;transform:none}100%{opacity:0}}
+.pulse{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.row{opacity:1}}
+</style>
+<section class="hero band" id="top"><div class="wrap">
+<div>
+<h1>Stock numbers you can explain, row by row.</h1>
+<p>AutomateFlow Labs builds small, honest automations for WooCommerce stores. Every paid order becomes one clear line in Google Sheets, so when a number looks wrong, you can see exactly why.</p>
+<div class="ctas"><a class="btn pri" href="https://automateflowlabs.gumroad.com/l/woocommerce-stock-ledger-kit">Get the Stock Ledger Kit · $19</a><a class="btn sec" href="https://automateflowlabs.gumroad.com/l/woocommerce-inventory-ledger-free">Free template</a></div>
+<small>Made with Make.com and Google Sheets. Not a WordPress plugin.</small>
+</div>
+<svg class="scene" viewBox="0 0 560 400" role="img" aria-label="A paid WooCommerce order passes through three automation steps and lands as one row in a Google Sheets stock ledger">
+<defs><linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E293B"/><stop offset="1" stop-color="#162036"/></linearGradient></defs>
+<rect x="12" y="40" width="160" height="112" rx="16" fill="url(#card)" stroke="#334155"/>
+<text x="30" y="72" fill="#94A3B8" font-size="13" font-family="Poppins,sans-serif">Order #1042</text>
+<text x="30" y="100" fill="#fff" font-size="17" font-weight="600" font-family="Poppins,sans-serif">2 × T-shirt M</text>
+<rect x="30" y="116" width="74" height="24" rx="12" fill="#14532D"/><text x="40" y="133" fill="#86EFAC" font-size="12" font-family="Poppins,sans-serif">paid</text>
+<path d="M172 96 C 205 96 205 210 238 210" fill="none" stroke="#475569" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
+<path d="M238 210 H 380" fill="none" stroke="#475569" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
+<circle cx="250" cy="210" r="22" fill="#F0506E"/><circle cx="310" cy="210" r="22" fill="#3B82F6"/><circle cx="370" cy="210" r="22" fill="#22C55E" class="pulse"/>
+<text x="250" y="256" text-anchor="middle" fill="#94A3B8" font-size="12" font-family="Poppins,sans-serif">webhook</text>
+<text x="310" y="256" text-anchor="middle" fill="#94A3B8" font-size="12" font-family="Poppins,sans-serif">check</text>
+<text x="370" y="256" text-anchor="middle" fill="#94A3B8" font-size="12" font-family="Poppins,sans-serif">write</text>
+<path d="M392 210 C 420 210 420 120 440 120" fill="none" stroke="#475569" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
+<g transform="translate(300 270)">
+<rect width="250" height="122" rx="14" fill="#fff"/>
+<rect width="250" height="30" rx="14" fill="#E2E8F0"/><rect y="16" width="250" height="14" fill="#E2E8F0"/>
+<text x="14" y="20" fill="#334155" font-size="12" font-weight="600" font-family="Poppins,sans-serif">Stock_Ledger</text>
+<g font-family="Poppins,sans-serif" font-size="12" fill="#0F172A">
+<g class="row"><text x="14" y="52">1042</text><text x="70" y="52">TSHIRT-M</text><text x="236" y="52" text-anchor="end" fill="#DC2626">−2</text></g>
+<g class="row r2"><text x="14" y="78">1043</text><text x="70" y="78">MUG-WHITE</text><text x="236" y="78" text-anchor="end" fill="#DC2626">−3</text></g>
+<g class="row r3"><text x="14" y="104">1043</text><text x="70" y="104">refund</text><text x="236" y="104" text-anchor="end" fill="#16A34A">+1</text></g>
+</g></g>
+<g transform="translate(440 56)"><rect width="110" height="128" rx="14" fill="#1E293B" stroke="#334155"/>
+<text x="14" y="30" fill="#94A3B8" font-size="12" font-family="Poppins,sans-serif">TSHIRT-M</text>
+<text x="14" y="76" fill="#fff" font-size="38" font-weight="700" font-family="Poppins,sans-serif">18</text>
+<text x="14" y="104" fill="#86EFAC" font-size="12" font-family="Poppins,sans-serif">in stock · OK</text></g>
+<text x="12" y="392" fill="#64748B" font-size="11" font-family="Poppins,sans-serif">Illustration with sample data</text>
+</svg>
+</div></section>
+
+<style>
+.problem .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px}
+.pcard{padding:24px;border-radius:16px;background:var(--soft)}
+.pcard b{display:block;font-size:30px;font-weight:700;margin-bottom:6px;color:var(--ind)}
+.pcard p{margin:0;color:var(--mute)}
+@media(max-width:760px){.problem .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" aria-labelledby="ph"><div class="wrap">
+<h2 id="ph">Why stock sheets drift</h2>
+<p class="lead">Most store owners keep stock in a spreadsheet at some point. The trouble starts when the numbers stop adding up and nobody can say why.</p>
+</div><div class="wrap problem">
+<div class="pcard"><b>Twice</b><p>WooCommerce can send the same order more than once. A simple automation adds it twice and your sheet says 12 sold when you sold 10.</p></div>
+<div class="pcard"><b>Overwritten</b><p>One number per product gets replaced every time. When it is wrong, there is no history to check.</p></div>
+<div class="pcard"><b>Forgotten</b><p>Refunds and cancellations often never make it back into the sheet, so stock slowly drifts from reality.</p></div>
+</div></section>
+
+<style>
+.how{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px;counter-reset:s}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:24px}
+.step .dot{width:40px;height:40px;border-radius:50%;margin-bottom:16px}
+.step p{margin:8px 0 0;color:var(--mute)}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band how" id="how" aria-labelledby="hh"><div class="wrap">
+<h2 id="hh">How the Stock Ledger works</h2>
+<p class="lead">Instead of overwriting one number, you keep one row for every stock movement. Current stock is calculated from those rows.</p>
+<div class="steps">
+<div class="step"><div class="dot" style="background:var(--red)"></div><h3>An order is paid</h3><p>WooCommerce sends the order to Make.com the moment its status changes.</p></div>
+<div class="step"><div class="dot" style="background:var(--blue)"></div><h3>It is checked once</h3><p>Each order and status gets one key. A repeat delivery stops here, so nothing is counted twice. Unclear items go to a Needs Review tab.</p></div>
+<div class="step"><div class="dot" style="background:var(--green)"></div><h3>One row is written</h3><p>A movement lands in the Stock_Ledger tab. Refunds and cancellations write their own row that puts stock back.</p></div>
+</div>
+</div></section>
+
+<style>
+.prods{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:36px}
+.prod{border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.prod.main{border:2px solid var(--ind)}
+.price{font-size:40px;font-weight:700;line-height:1}.price span{font-size:15px;font-weight:400;color:var(--mute)}
+.prod ul{margin:0;padding-left:20px;color:var(--mute)}.prod li{margin:4px 0}
+.prod .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--soft);color:var(--ind)}
+@media(max-width:860px){.prods{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="products" aria-labelledby="prh"><div class="wrap">
+<h2 id="prh">Products</h2>
+<div class="prods">
+<article class="prod main">
+<span class="tag">Most complete</span>
+<h3>WooCommerce Stock Ledger Kit</h3>
+<div class="price">$19 <span>one-time, instant download</span></div>
+<ul>
+<li>Ready-to-import Make.com blueprint</li>
+<li>Google Sheets tabs: Inventory, Stock_Ledger, Events, Needs_Review</li>
+<li>Apps Script stock engine with duplicate protection</li>
+<li>Illustrated PDF guides in 9 stages, English and Indonesian, Windows and Mac</li>
+<li>Test checklist and recovery tools, so you try everything on a practice store first</li>
+</ul>
+<div class="ctas"><a class="btn pri" href="https://automateflowlabs.gumroad.com/l/woocommerce-stock-ledger-kit">Buy on Gumroad</a><a class="btn sec" href="https://www.etsy.com/listing/4631306140">Buy on Etsy</a></div>
+</article>
+<article class="prod">
+<span class="tag">Free</span>
+<h3>WooCommerce Inventory Ledger</h3>
+<div class="price">$0 <span>pay what you want</span></div>
+<ul>
+<li>The same ledger idea as a Google Sheets template</li>
+<li>Products, Ledger and Inventory tabs with OK / LOW / OUT status</li>
+<li>Duplicate and unknown-SKU checks built in</li>
+<li>You type the rows yourself, no automation needed</li>
+</ul>
+<div class="ctas"><a class="btn sec" href="https://automateflowlabs.gumroad.com/l/woocommerce-inventory-ledger-free">Get the free template</a></div>
+</article>
+</div></div></section>
+
+<style>
+.fit{background:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:32px}
+.list{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:24px}
+.list ul{list-style:none;margin:12px 0 0;padding:0}.list li{padding:8px 0 8px 32px;position:relative;border-top:1px solid var(--line)}
+.list li::before{position:absolute;left:0;top:8px;font-weight:700}
+.yes li::before{content:"✓";color:var(--green)}.no li::before{content:"✕";color:var(--red)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band fit" aria-labelledby="fh"><div class="wrap">
+<h2 id="fh">Is the kit right for your store?</h2>
+<p class="lead">Read this before you buy. If you are not sure, email me and I will check your setup first.</p>
+<div class="cols">
+<div class="list yes"><h3>You need</h3><ul>
+<li>A WooCommerce store on WordPress</li>
+<li>A Make.com account. A normal paid order uses about 10 to 11 Make credits</li>
+<li>A Google account for Google Sheets and Apps Script</li>
+<li>Time for a guided technical setup: copy-paste code and two private keys</li>
+</ul></div>
+<div class="list no"><h3>It is not</h3><ul>
+<li>A WordPress plugin. It runs in Make.com and Google, outside your store</li>
+<li>Two-way sync. It does not change stock inside WooCommerce</li>
+<li>A replacement for an accountant or a full inventory system</li>
+</ul></div>
+</div></div></section>
+
+<style>
+.gl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.gcard{display:flex;flex-direction:column;gap:10px;padding:24px;border:1px solid var(--line);border-radius:16px;color:var(--ink);text-decoration:none}
+.gcard:hover{border-color:var(--ind)}.gcard span{font-size:13px;color:var(--mute)}.gcard h3{font-size:18px}
+@media(max-width:860px){.gl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="guides" aria-labelledby="gh"><div class="wrap">
+<h2 id="gh">Free guides</h2>
+<p class="lead">Everything the kit does is explained in public. You can build it yourself from these.</p>
+<div class="gl">
+<a class="gcard" href="https://dev.to/nasrun_nasution/woocommerce-inventory-in-google-sheets-3-ways-and-which-one-fits-your-store-3j38"><span>Article · dev.to</span><h3>WooCommerce inventory in Google Sheets: 3 ways, and which one fits your store</h3></a>
+<a class="gcard" href="https://dev.to/nasrun_nasution/how-to-log-woocommerce-orders-to-google-sheets-without-double-counting-makecom-57kj"><span>Article · dev.to</span><h3>How to log WooCommerce orders to Google Sheets without double counting</h3></a>
+<a class="gcard" href="https://youtu.be/RnQlbG5dpME"><span>Video · 1 minute</span><h3>Stop double counting WooCommerce orders in Google Sheets (2 simple rules)</h3></a>
+</div></div></section>
+
+<style>
+.about .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:center}
+.about .mark{width:120px;height:120px;color:var(--ink)}
+.about p{color:var(--mute);max-width:64ch;margin:12px 0 0}
+@media(max-width:600px){.about .wrap{grid-template-columns:minmax(0,1fr)}.about .mark{width:80px;height:80px}}
+</style>
+<section class="band about" id="about" aria-labelledby="ah" style="background:var(--soft)"><div class="wrap">
+<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><mask id="gapm" maskUnits="userSpaceOnUse" x="-10" y="-10" width="70" height="70"><rect x="-10" y="-10" width="70" height="70" fill="#fff"/><circle cx="43" cy="24" r="8.8" fill="#000"/></mask><path d="M41.85 17.5 A19 19 0 1 0 41.85 30.5" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" mask="url(#gapm)"/><path d="M14.5 24 L38 24" fill="none" stroke="#94A3B8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.01 5.2"/><circle cx="14.5" cy="24" r="4.1" fill="#F0506E"/><circle cx="26" cy="24" r="4.1" fill="#3B82F6"/><circle cx="43" cy="24" r="5.6" fill="#22C55E"/></svg>
+<div><h2 id="ah">About AutomateFlow Labs</h2>
+<p>AutomateFlow Labs is a small studio from Indonesia, run by Nasrun Nasution. I build practical automations for online stores with WooCommerce, Google Sheets and Make.com, test them on a practice store first, and write step-by-step guides so store owners can set them up without guessing.</p>
+<p>Questions before buying, or stuck during setup? Email <a href="mailto:automateflowlabs.support@gmail.com">automateflowlabs.support@gmail.com</a>. I usually reply within 24 hours.</p></div>
+</div></section>
+
+<style>
+.faq{max-width:820px}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:18px 0;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:44px}
+summary::after{content:"+";font-size:22px;line-height:1;color:var(--ind)}details[open] summary::after{content:"−"}
+details p{margin:0 0 18px;color:var(--mute)}
+</style>
+<section class="band" aria-labelledby="qh"><div class="wrap faq">
+<h2 id="qh">Questions</h2>
+<div style="margin-top:20px">
+<details><summary>Does it change the stock inside WooCommerce?</summary><p>No. It keeps a separate stock ledger in Google Sheets. WooCommerce keeps managing its own stock as usual.</p></details>
+<details><summary>What does it cost to run?</summary><p>The kit is a one-time $19. Running it uses your own Make.com plan: a normal paid order uses about 10 to 11 Make credits. Google Sheets and Apps Script are free with a Google account.</p></details>
+<details><summary>How hard is the setup?</summary><p>It is a guided technical setup in 9 illustrated stages: importing a blueprint, pasting Apps Script code and creating two private keys. You test it on a practice store before going live.</p></details>
+<details><summary>Can I try the idea first?</summary><p>Yes. The free Inventory Ledger template uses the same one-row-per-movement idea. You fill it by hand, and you can move to the automated kit later.</p></details>
+<details><summary>Which languages are the guides in?</summary><p>English and Indonesian, with screenshots for both Windows and Mac.</p></details>
+</div></div></section>
+
+<style>
+footer{background:var(--navy);color:#CBD5E1}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+footer .logo{color:#fff;--labs:#A5B4FC;height:26px}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}footer a{color:#CBD5E1;text-decoration:none}footer a:hover{color:#fff}
+footer small{width:100%;color:#94A3B8}
+</style>
+<footer class="band" style="padding-block:40px"><div class="wrap">
+<svg class="logo" viewBox="0 0 993 125" role="img" aria-label="AutomateFlow Labs"><path d="M49.900000000000006 87.6H23.700000000000003L19.5 100.0H1.6L27.0 29.799999999999997H46.800000000000004L72.2 100.0H54.1ZM45.5 74.4 36.800000000000004 48.699999999999996 28.200000000000003 74.4Z M133.0 44.199999999999996V100.0H115.9V92.4Q113.30000000000001 96.1 108.85000000000001 98.35Q104.4 100.6 99.0 100.6Q92.60000000000001 100.6 87.70000000000002 97.75Q82.80000000000001 94.9 80.10000000000001 89.5Q77.4 84.1 77.4 76.8V44.199999999999996H94.4V74.5Q94.4 80.1 97.30000000000001 83.19999999999999Q100.2 86.3 105.1 86.3Q110.10000000000001 86.3 113.0 83.19999999999999Q115.9 80.1 115.9 74.5V44.199999999999996Z M174.40000000000003 85.5V100.0H165.70000000000002Q156.40000000000003 100.0 151.20000000000005 95.45Q146.00000000000003 90.9 146.00000000000003 80.6V58.4H139.20000000000002V44.199999999999996H146.00000000000003V30.599999999999994H163.10000000000002V44.199999999999996H174.3V58.4H163.10000000000002V80.8Q163.10000000000002 83.3 164.3 84.4Q165.50000000000003 85.5 168.3 85.5Z M349.8 67.4V100.0H332.8V69.7Q332.8 64.3 329.95000000000005 61.349999999999994Q327.1 58.4 322.1 58.4Q317.1 58.4 314.25 61.349999999999994Q311.40000000000003 64.3 311.40000000000003 69.7V100.0H294.40000000000003V69.7Q294.40000000000003 64.3 291.55000000000007 61.349999999999994Q288.70000000000005 58.4 283.70000000000005 58.4Q278.70000000000005 58.4 275.85 61.349999999999994Q273.0 64.3 273.0 69.7V100.0H255.9V44.199999999999996H273.0V51.199999999999996Q275.6 47.699999999999996 279.8 45.64999999999999Q284.0 43.599999999999994 289.3 43.599999999999994Q295.6 43.599999999999994 300.55 46.3Q305.5 49.0 308.3 54.0Q311.20000000000005 49.4 316.20000000000005 46.5Q321.20000000000005 43.599999999999994 327.1 43.599999999999994Q337.5 43.599999999999994 343.65 49.89999999999999Q349.8 56.199999999999996 349.8 67.4Z M381.0 43.4Q386.90000000000003 43.4 391.35 45.8Q395.8 48.199999999999996 398.20000000000005 52.099999999999994V44.199999999999996H415.3V100.0H398.20000000000005V92.1Q395.70000000000005 96.0 391.25 98.4Q386.8 100.8 380.90000000000003 100.8Q374.1 100.8 368.5 97.25Q362.90000000000003 93.7 359.65000000000003 87.15Q356.40000000000003 80.6 356.40000000000003 72.0Q356.40000000000003 63.4 359.65000000000003 56.9Q362.90000000000003 50.4 368.5 46.9Q374.1 43.4 381.0 43.4ZM386.0 58.3Q380.90000000000003 58.3 377.35 61.949999999999996Q373.8 65.6 373.8 72.0Q373.8 78.4 377.35 82.15Q380.90000000000003 85.9 386.0 85.9Q391.1 85.9 394.65000000000003 82.2Q398.20000000000005 78.5 398.20000000000005 72.1Q398.20000000000005 65.69999999999999 394.65000000000003 61.99999999999999Q391.1 58.3 386.0 58.3Z M456.8 85.5V100.0H448.1Q438.8 100.0 433.6 95.45Q428.4 90.9 428.4 80.6V58.4H421.6V44.199999999999996H428.4V30.599999999999994H445.5V44.199999999999996H456.7V58.4H445.5V80.8Q445.5 83.3 446.7 84.4Q447.9 85.5 450.7 85.5Z M516.6 76.2H477.90000000000003Q478.3 81.4 481.25 84.15Q484.20000000000005 86.9 488.5 86.9Q494.90000000000003 86.9 497.40000000000003 81.5H515.6Q514.2 87.0 510.55000000000007 91.4Q506.90000000000003 95.8 501.40000000000003 98.3Q495.90000000000003 100.8 489.1 100.8Q480.90000000000003 100.8 474.5 97.3Q468.1 93.8 464.5 87.3Q460.90000000000003 80.8 460.90000000000003 72.1Q460.90000000000003 63.4 464.45000000000005 56.9Q468.0 50.4 474.4 46.9Q480.8 43.4 489.1 43.4Q497.20000000000005 43.4 503.5 46.8Q509.8 50.199999999999996 513.35 56.5Q516.9 62.8 516.9 71.2Q516.9 73.6 516.6 76.2ZM499.40000000000003 66.69999999999999Q499.40000000000003 62.3 496.40000000000003 59.699999999999996Q493.40000000000003 57.099999999999994 488.90000000000003 57.099999999999994Q484.6 57.099999999999994 481.65000000000003 59.599999999999994Q478.70000000000005 62.1 478.0 66.69999999999999Z M569.6 29.799999999999997V43.5H541.0V58.3H562.4000000000001V71.6H541.0V100.0H523.9000000000001V29.799999999999997Z M593.7 26.0V100.0H576.6000000000001V26.0Z M600.7 72.1Q600.7 63.5 604.5 56.95Q608.3000000000001 50.4 614.9000000000001 46.9Q621.5000000000001 43.4 629.7 43.4Q637.9000000000001 43.4 644.5000000000001 46.9Q651.1000000000001 50.4 654.9000000000001 56.95Q658.7 63.5 658.7 72.1Q658.7 80.7 654.8500000000001 87.25Q651.0000000000001 93.8 644.3500000000001 97.3Q637.7 100.8 629.5000000000001 100.8Q621.3000000000001 100.8 614.75 97.3Q608.2 93.8 604.45 87.3Q600.7 80.8 600.7 72.1ZM641.3000000000001 72.1Q641.3000000000001 65.4 637.95 61.8Q634.6000000000001 58.199999999999996 629.7 58.199999999999996Q624.7 58.199999999999996 621.4000000000001 61.75Q618.1000000000001 65.3 618.1000000000001 72.1Q618.1000000000001 78.8 621.3500000000001 82.4Q624.6000000000001 86.0 629.5000000000001 86.0Q634.4000000000001 86.0 637.8500000000001 82.4Q641.3000000000001 78.8 641.3000000000001 72.1Z M745.9000000000001 44.199999999999996 730.8000000000002 100.0H711.9000000000001L703.1000000000001 63.8L694.0000000000001 100.0H675.2000000000002L660.0000000000001 44.199999999999996H677.1000000000001L685.0000000000001 84.1L694.4000000000001 44.199999999999996H712.5000000000001L722.0000000000001 83.9L729.8000000000002 44.199999999999996Z" fill="currentColor"/><g transform="translate(177.70 37.00) scale(1.4583)"><mask id="gapm" maskUnits="userSpaceOnUse" x="-10" y="-10" width="70" height="70"><rect x="-10" y="-10" width="70" height="70" fill="#fff"/><circle cx="43" cy="24" r="8.8" fill="#000"/></mask><path d="M41.85 17.5 A19 19 0 1 0 41.85 30.5" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" mask="url(#gapm)"/><path d="M14.5 24 L38 24" fill="none" stroke="#94A3B8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.01 5.2"/><circle cx="14.5" cy="24" r="4.1" fill="#F0506E"/><circle cx="26" cy="24" r="4.1" fill="#3B82F6"/><circle cx="43" cy="24" r="5.6" fill="#22C55E"/></g><path d="M787.0000000000001 92.6H811.4000000000002V100.0H777.9000000000002V30.299999999999997H787.0000000000001Z M841.7000000000002 44.3Q848.9000000000002 44.3 854.2000000000003 47.4Q859.5000000000002 50.5 862.1000000000003 55.199999999999996V45.199999999999996H871.3000000000002V100.0H862.1000000000003V89.8Q859.4000000000002 94.6 854.0500000000002 97.75Q848.7000000000002 100.9 841.6000000000003 100.9Q834.3000000000002 100.9 828.4000000000002 97.30000000000001Q822.5000000000002 93.7 819.1000000000001 87.2Q815.7000000000002 80.7 815.7000000000002 72.4Q815.7000000000002 64.0 819.1000000000001 57.65Q822.5000000000002 51.3 828.4500000000003 47.8Q834.4000000000002 44.3 841.7000000000002 44.3ZM843.5000000000002 52.199999999999996Q838.4000000000002 52.199999999999996 834.2000000000003 54.599999999999994Q830.0000000000002 57.0 827.5000000000002 61.599999999999994Q825.0000000000002 66.19999999999999 825.0000000000002 72.4Q825.0000000000002 78.7 827.5000000000002 83.35Q830.0000000000002 88.0 834.2000000000003 90.45Q838.4000000000002 92.9 843.5000000000002 92.9Q848.6000000000003 92.9 852.8500000000003 90.45Q857.1000000000003 88.0 859.6000000000003 83.35Q862.1000000000003 78.7 862.1000000000003 72.5Q862.1000000000003 66.3 859.6000000000003 61.699999999999996Q857.1000000000003 57.099999999999994 852.8500000000003 54.64999999999999Q848.6000000000003 52.199999999999996 843.5000000000002 52.199999999999996Z M914.3000000000002 44.3Q921.7000000000003 44.3 927.6000000000003 47.8Q933.5000000000002 51.3 936.9000000000002 57.65Q940.3000000000002 64.0 940.3000000000002 72.4Q940.3000000000002 80.7 936.9000000000002 87.2Q933.5000000000002 93.7 927.5500000000002 97.30000000000001Q921.6000000000003 100.9 914.3000000000002 100.9Q907.2000000000003 100.9 901.8500000000003 97.80000000000001Q896.5000000000002 94.7 893.8000000000002 89.9V100.0H884.7000000000003V26.0H893.8000000000002V55.4Q896.6000000000003 50.5 902.0000000000002 47.4Q907.4000000000002 44.3 914.3000000000002 44.3ZM912.4000000000002 52.199999999999996Q907.4000000000002 52.199999999999996 903.1500000000002 54.64999999999999Q898.9000000000002 57.099999999999994 896.3500000000001 61.75Q893.8000000000002 66.4 893.8000000000002 72.5Q893.8000000000002 78.7 896.3500000000001 83.35Q898.9000000000002 88.0 903.1500000000002 90.45Q907.4000000000002 92.9 912.4000000000002 92.9Q917.5000000000002 92.9 921.7500000000002 90.45Q926.0000000000002 88.0 928.5000000000002 83.35Q931.0000000000002 78.7 931.0000000000002 72.4Q931.0000000000002 66.19999999999999 928.5000000000002 61.599999999999994Q926.0000000000002 57.0 921.7500000000002 54.599999999999994Q917.5000000000002 52.199999999999996 912.4000000000002 52.199999999999996Z M947.3000000000003 83.9H956.7000000000003Q957.1000000000003 88.0 960.5500000000002 90.6Q964.0000000000002 93.2 969.6000000000003 93.2Q974.8000000000003 93.2 977.8000000000003 90.9Q980.8000000000003 88.6 980.8000000000003 85.1Q980.8000000000003 81.5 977.6000000000003 79.75Q974.4000000000002 78.0 967.7000000000003 76.3Q961.6000000000003 74.7 957.7500000000002 73.05000000000001Q953.9000000000002 71.4 951.1500000000002 68.15Q948.4000000000002 64.9 948.4000000000002 59.599999999999994Q948.4000000000002 55.4 950.9000000000002 51.9Q953.4000000000002 48.4 958.0000000000002 46.349999999999994Q962.6000000000003 44.3 968.5000000000002 44.3Q977.6000000000003 44.3 983.2000000000003 48.9Q988.8000000000003 53.5 989.2000000000003 61.5H980.1000000000003Q979.8000000000003 57.199999999999996 976.6500000000003 54.599999999999994Q973.5000000000002 52.0 968.2000000000003 52.0Q963.3000000000003 52.0 960.4000000000003 54.099999999999994Q957.5000000000002 56.199999999999996 957.5000000000002 59.599999999999994Q957.5000000000002 62.3 959.2500000000002 64.05Q961.0000000000002 65.8 963.6500000000003 66.85Q966.3000000000003 67.9 971.0000000000002 69.2Q976.9000000000002 70.8 980.6000000000003 72.35Q984.3000000000003 73.9 986.9500000000003 77.0Q989.6000000000003 80.1 989.7000000000003 85.1Q989.7000000000003 89.6 987.2000000000003 93.19999999999999Q984.7000000000003 96.8 980.1500000000003 98.85Q975.6000000000003 100.9 969.7000000000003 100.9Q963.4000000000002 100.9 958.4000000000002 98.75Q953.4000000000002 96.6 950.5000000000002 92.75Q947.6000000000003 88.9 947.3000000000003 83.9Z" fill="var(--labs)"/></svg>
+<nav aria-label="Elsewhere"><a href="https://automateflowlabs.gumroad.com">Gumroad</a><a href="https://www.etsy.com/shop/AutomateFlowLabs">Etsy</a><a href="https://youtu.be/RnQlbG5dpME">YouTube</a><a href="https://dev.to/nasrun_nasution">dev.to</a></nav>
+<small>© 2026 AutomateFlow Labs · Indonesia · automateflowlabs.support@gmail.com. WooCommerce, Make and Google Sheets are trademarks of their owners; AutomateFlow Labs is not affiliated with them.</small>
+</div></footer>
+</body>
+</html>
